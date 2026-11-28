@@ -371,6 +371,10 @@ async function authMiddleware(
 const { registerSocialRoutes } = require("./social-routes");
 registerSocialRoutes({ app, supabase, authMiddleware, io });
 
+// Owner-only admin dashboard and report moderation APIs.
+const { registerAdminRoutes } = require("./admin-routes");
+registerAdminRoutes({ app, supabase, authMiddleware });
+
 /* =====================================================
    RAZORPAY WEBSITE CHECKOUT (optional, one-time ₹49 supporter pass)
    Never trust client-side price/status. Payment activates only after
