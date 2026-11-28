@@ -78,7 +78,7 @@ function openSocialSection(section, refresh) {
   if (socialSection === "profile" && socialProfileUserId) {
     loadSocialProfile(socialProfileUserId);
   } else {
-    loadSocialFeed(socialSection === "explore" ? "explore" : socialSection === "saved" ? "saved" : "feed");
+    loadSocialFeed(socialSection === "reels" ? "reels" : socialSection === "explore" ? "explore" : socialSection === "saved" ? "saved" : "feed");
   }
 }
 window.openSocialSection = openSocialSection;
