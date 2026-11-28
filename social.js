@@ -42,6 +42,8 @@ function socialAuthHeaders() {
 }
 
 function openSocialSection(section, refresh) {
+ feature/instagram-style-reels
+  const allowed = ["feed", "reels", "explore", "saved", "messages", "profile"];
   const allowed = ["feed", "explore", "messages", "profile"];
   socialSection = allowed.includes(section) ? section : "feed";
   const socialView = document.getElementById("socialView");
@@ -61,13 +63,16 @@ function openSocialSection(section, refresh) {
   }
   if (socialSection === "profile" && socialProfileUserId) {
     loadSocialProfile(socialProfileUserId);
-  } else {
+  } else { feature/instagram-style-reels
+    loadSocialFeed(socialSection === "reels" ? "reels" : socialSection === "explore" ? "explore" : socialSection === "saved" ? "saved" : "feed");
     loadSocialFeed(socialSection === "explore" ? "explore" : "feed");
   }
 }
 window.openSocialSection = openSocialSection;
 
 async function loadSocialFeed(mode) {
+ feature/instagram-style-reels
+  mode = ["reels", "explore", "saved"].includes(mode) ? mode : "feed";
   mode = mode === "explore" ? "explore" : "feed";
   const list = document.getElementById("socialFeedList");
   const profilePanel = document.getElementById("socialProfilePanel");
@@ -76,6 +81,12 @@ async function loadSocialFeed(mode) {
   if (!list || !currentUser) return;
   if (profilePanel) profilePanel.classList.add("hidden");
   if (feedPanel) feedPanel.classList.remove("hidden");
+ feature/instagram-style-reels
+  if (title) title.textContent = mode === "reels" ? "Reels" : mode === "explore" ? "Explore" : mode === "saved" ? "Saved posts" : "Your feed";
+  list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
+  try {
+    const q = mode === "explore" ? String((document.getElementById("socialExploreSearch") || {}).value || "").trim() : "";
+    let url = mode === "reels" ? "/api/social/reels" : mode === "explore" ? "/api/social/explore" : mode === "saved" ? "/api/social/saved" : "/api/social/feed";
   if (title) title.textContent = mode === "explore" ? "Explore" : "Your feed";
   list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
   try {
@@ -106,6 +117,7 @@ async function loadSocialFeed(mode) {
 function renderSocialPosts() {
   const list = document.getElementById("socialFeedList");
   if (!list) return;
+  list.classList.toggle("vc-reels-feed", socialSection === "reels");
   if (!socialPosts.length) {
     list.innerHTML = '<div class="vc-empty"><div class="vc-empty-icon">✦</div><h3>No posts yet</h3><p>Follow people or share your first photo/video to start the community feed.</p><button class="vc-primary" onclick="openCreatePost()">Create a post</button></div>';
     return;

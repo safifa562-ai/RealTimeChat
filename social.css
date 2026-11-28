@@ -137,3 +137,35 @@
   .vc-search{width:35vw}
   .socialLayout{padding-bottom:55px}
 }
+ feature/instagram-style-reels
+
+
+/* Reels: vertical, scroll-snapping video discovery using existing video posts. */
+.vc-reels-feed{display:grid;gap:18px;scroll-snap-type:y proximity}
+.vc-reels-feed .vc-post-card{max-width:560px;margin:0 auto 18px;width:100%;scroll-snap-align:start}
+.vc-reels-feed .vc-post-media-wrap{background:#080d0b;min-height:320px;display:flex;align-items:center;justify-content:center}
+.vc-reels-feed video.vc-post-media{width:100%;height:min(72vh,760px);max-height:760px;object-fit:contain;background:#080d0b}
+.vc-reels-feed .vc-post-actions{position:sticky;bottom:8px;background:rgba(255,255,255,.96);z-index:2}
+@media(max-width:640px){.vc-reels-feed .vc-post-card{border-radius:14px}.vc-reels-feed video.vc-post-media{height:70vh;max-height:720px;object-fit:contain}}
+
+/* Saved-post action */
+.vc-save-action{margin-left:auto}
+.vc-save-action.saved{color:#087f68}
+.vc-save-action span{font-size:17px}
+.vc-post-actions{flex-wrap:wrap}
+
+
+/* Report action */
+.vc-report-link{border:0;background:transparent;color:#8a929b;font-size:12px;padding:6px 8px;cursor:pointer}
+.vc-report-link:hover,.vc-report-link:focus-visible{color:#c43f4b;text-decoration:underline}
+
+
+/* Instagram-style hashtag discovery and touch-friendly post actions */
+.vc-hashtag{display:inline;border:0;background:transparent;padding:0 1px;color:#087f68;font:inherit;font-weight:750;cursor:pointer}
+.vc-hashtag:hover{text-decoration:underline}
+.vc-post-media{touch-action:pan-y}
+@media(max-width:680px){
+  .vc-post-actions{gap:14px;flex-wrap:wrap}
+  .vc-action{min-height:36px}
+  .vc-hashtag{min-height:24px}
+}
