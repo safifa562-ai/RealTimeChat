@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>RealTimeChat · Admin</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div><p class="eyebrow">REALTIMECHAT CONTROL CENTER</p><h1>Admin dashboard</h1><p class="muted">Private moderation and platform overview.</p></div><a href="/" class="back">← Back to app</a></header>
+    <section id="notice" class="notice" aria-live="polite">Checking administrator access…</section>
+    <section id="stats" class="stats" aria-label="Platform statistics"></section>
+    <section class="panel"><div class="panel-head"><div><p class="eyebrow">COMMUNITY SAFETY</p><h2>Reports</h2></div><button id="refresh">Refresh</button></div>
+      <div class="tabs"><button class="tab active" data-kind="all">All reports</button><button class="tab" data-kind="user">User reports</button><button class="tab" data-kind="post">Post reports</button></div>
+      <div id="reports" class="reports"><p class="muted">Loading reports…</p></div>
+    </section>
+    <p class="foot">Admin access is restricted by the server-side ADMIN_USER_IDS allowlist. This page does not grant privileges by itself.</p>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>
