@@ -20,22 +20,6 @@ function socialAvatar(name, url, sizeClass) {
     (safeSrc ? '<img src="' + socialAttr(safeSrc) + '" alt="" loading="lazy">' : '<span>' + socialInitial(name) + '</span>') +
     '</span>';
 }
-function socialCaptionHtml(value) {
-  const source = String(value || "");
-  const pattern = /#[\p{L}\p{N}_]{1,40}/gu;
-  let output = "";
-  let cursor = 0;
-  let match;
-  while ((match = pattern.exec(source))) {
-    output += socialEscape(source.slice(cursor, match.index));
-    const tag = match[0].slice(1).toLowerCase();
-    output += '<button class="vc-hashtag" type="button" data-hashtag="' + socialAttr(tag) + '">' +
-      socialEscape(match[0]) + '</button>';
-    cursor = match.index + match[0].length;
-  }
-  return output + socialEscape(source.slice(cursor));
-}
-
 function socialTime(value) {
   const time = new Date(value).getTime();
   if (!Number.isFinite(time)) return "now";
@@ -58,7 +42,9 @@ function socialAuthHeaders() {
 }
 
 function openSocialSection(section, refresh) {
+ feature/instagram-style-reels
   const allowed = ["feed", "reels", "explore", "saved", "messages", "profile"];
+  const allowed = ["feed", "explore", "messages", "profile"];
   socialSection = allowed.includes(section) ? section : "feed";
   const socialView = document.getElementById("socialView");
   const chatArea = document.querySelector(".chatArea");
@@ -77,14 +63,17 @@ function openSocialSection(section, refresh) {
   }
   if (socialSection === "profile" && socialProfileUserId) {
     loadSocialProfile(socialProfileUserId);
-  } else {
+  } else { feature/instagram-style-reels
     loadSocialFeed(socialSection === "reels" ? "reels" : socialSection === "explore" ? "explore" : socialSection === "saved" ? "saved" : "feed");
+    loadSocialFeed(socialSection === "explore" ? "explore" : "feed");
   }
 }
 window.openSocialSection = openSocialSection;
 
 async function loadSocialFeed(mode) {
+ feature/instagram-style-reels
   mode = ["reels", "explore", "saved"].includes(mode) ? mode : "feed";
+  mode = mode === "explore" ? "explore" : "feed";
   const list = document.getElementById("socialFeedList");
   const profilePanel = document.getElementById("socialProfilePanel");
   const feedPanel = document.getElementById("socialFeedPanel");
@@ -92,11 +81,17 @@ async function loadSocialFeed(mode) {
   if (!list || !currentUser) return;
   if (profilePanel) profilePanel.classList.add("hidden");
   if (feedPanel) feedPanel.classList.remove("hidden");
+ feature/instagram-style-reels
   if (title) title.textContent = mode === "reels" ? "Reels" : mode === "explore" ? "Explore" : mode === "saved" ? "Saved posts" : "Your feed";
   list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
   try {
     const q = mode === "explore" ? String((document.getElementById("socialExploreSearch") || {}).value || "").trim() : "";
     let url = mode === "reels" ? "/api/social/reels" : mode === "explore" ? "/api/social/explore" : mode === "saved" ? "/api/social/saved" : "/api/social/feed";
+  if (title) title.textContent = mode === "explore" ? "Explore" : "Your feed";
+  list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
+  try {
+    const q = mode === "explore" ? String((document.getElementById("socialExploreSearch") || {}).value || "").trim() : "";
+    let url = mode === "explore" ? "/api/social/explore" : "/api/social/feed";
     const response = await fetch(url, { headers: socialAuthHeaders() });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not load posts.");
@@ -128,7 +123,6 @@ function renderSocialPosts() {
     return;
   }
   list.innerHTML = socialPosts.map(post => socialPostCard(post)).join("");
-  openSharedSocialPost();
 }
 
 function socialPostCard(post) {
@@ -139,21 +133,19 @@ function socialPostCard(post) {
     : "";
   const follow = post.is_mine ? "" : '<button class="vc-follow-link" onclick="toggleSocialFollow(' + Number(post.user_id) + ',' + (post.following_author ? 'false' : 'true') + ')">' + (post.following_author ? "Following" : "Follow") + '</button>';
   const deleteButton = post.is_mine ? '<button class="vc-icon-btn" onclick="deleteSocialPost(' + Number(post.id) + ')" title="Delete your post" aria-label="Delete post">⋯</button>' : "";
-  const reportButton = post.is_mine ? "" : '<button class="vc-report-link" type="button" onclick="reportSocialPost(' + Number(post.id) + ')" aria-label="Report post">Report</button>';
-  const caption = post.caption ? '<p class="vc-caption"><strong>' + socialEscape(post.username) + '</strong> ' + socialCaptionHtml(post.caption) + '</p>' : "";
+  const caption = post.caption ? '<p class="vc-caption"><strong>' + socialEscape(post.username) + '</strong> ' + socialEscape(post.caption) + '</p>' : "";
   return '<article class="vc-post-card" id="socialPost-' + Number(post.id) + '">' +
     '<header class="vc-post-head">' +
       '<button class="vc-user-link" onclick="openSocialProfile(' + Number(post.user_id) + ')">' +
         socialAvatar(post.username, post.avatar_url, "small") +
         '<span><strong>' + socialEscape(post.username) + '</strong><small>' + socialTime(post.created_at) + '</small></span>' +
-      '</button>' + follow + reportButton + deleteButton +
+      '</button>' + follow + deleteButton +
     '</header>' +
     '<div class="vc-post-media-wrap">' + media + '</div>' +
     '<div class="vc-post-actions">' +
       '<button class="vc-action ' + (post.liked_by_me ? "liked" : "") + '" onclick="toggleSocialLike(' + Number(post.id) + ')"><span>' + (post.liked_by_me ? "♥" : "♡") + '</span> ' + Number(post.like_count || 0) + '</button>' +
       '<button class="vc-action" onclick="toggleSocialComments(' + Number(post.id) + ')"><span>◯</span> ' + Number(post.comment_count || 0) + ' comments</button>' +
-      '<button class="vc-action vc-save-action ' + (post.saved_by_me ? "saved" : "") + '" onclick="toggleSocialSave(' + Number(post.id) + ')" aria-label="' + (post.saved_by_me ? "Remove saved post" : "Save post") + '"><span>' + (post.saved_by_me ? "▣" : "▢") + '</span> ' + (post.saved_by_me ? "Saved" : "Save") + '</button>' +
-      '<button class="vc-action vc-share-action" type="button" onclick="shareSocialPost(' + Number(post.id) + ')" aria-label="Share post"><span>↗</span> Share</button>' +
+      '<span class="vc-save-hint">VibeCircle</span>' +
     '</div>' +
     '<div class="vc-post-caption">' + caption + '</div>' +
     '<section class="vc-comments hidden" id="socialComments-' + Number(post.id) + '">' +
@@ -165,30 +157,6 @@ function socialPostCard(post) {
     '</section>' +
   '</article>';
 }
-
-async function reportSocialPost(postId) {
-  const choices = ["spam", "harassment", "bullying", "inappropriate", "misinformation", "other"];
-  const reason = window.prompt("Why are you reporting this post? Choose: " + choices.join(", "));
-  if (reason === null) return;
-  const normalized = String(reason).trim().toLowerCase();
-  if (!choices.includes(normalized)) {
-    alert("Please enter one of: " + choices.join(", "));
-    return;
-  }
-  try {
-    const response = await fetch("/api/social/posts/" + Number(postId) + "/report", {
-      method: "POST",
-      headers: { ...socialAuthHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({ reason: normalized })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Could not submit report.");
-    alert(data.message || "Report submitted.");
-  } catch (error) {
-    alert(error.message || "Report failed.");
-  }
-}
-window.reportSocialPost = reportSocialPost;
 
 async function toggleSocialLike(postId) {
   try {
@@ -205,74 +173,6 @@ async function toggleSocialLike(postId) {
     }
   } catch (error) {
     alert(error.message || "Like failed.");
-  }
-}
-
-async function toggleSocialSave(postId) {
-  try {
-    const response = await fetch("/api/social/posts/" + Number(postId) + "/save", {
-      method: "POST", headers: socialAuthHeaders()
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Could not save post.");
-    const post = socialPosts.find(item => Number(item.id) === Number(postId));
-    if (post) {
-      post.saved_by_me = Boolean(data.saved);
-      if (socialSection === "saved" && !data.saved) {
-        socialPosts = socialPosts.filter(item => Number(item.id) !== Number(postId));
-      }
-      renderSocialPosts();
-    }
-  } catch (error) {
-    alert(error.message || "Save failed.");
-  }
-}
-
-window.toggleSocialSave = toggleSocialSave;
-
-async function shareSocialPost(postId) {
-  const id = Number(postId);
-  if (!Number.isSafeInteger(id) || id < 1) return;
-  const shareUrl = window.location.origin + window.location.pathname + "#post-" + id;
-  try {
-    if (typeof navigator.share === "function") {
-      await navigator.share({
-        title: "VibeCircle post",
-        text: "Check out this post on VibeCircle",
-        url: shareUrl
-      });
-      return;
-    }
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(shareUrl);
-    } else {
-      const field = document.createElement("textarea");
-      field.value = shareUrl;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      const copied = document.execCommand("copy");
-      field.remove();
-      if (!copied) throw new Error("Copy is not available in this browser.");
-    }
-    socialMessage("Post link copied. You can now share it.", "success");
-  } catch (error) {
-    if (error && error.name === "AbortError") return;
-    alert("Could not share the link. Please copy it manually: " + shareUrl);
-  }
-}
-window.shareSocialPost = shareSocialPost;
-
-function openSharedSocialPost() {
-  const match = String(window.location.hash || "").match(/^#post-(\d+)$/);
-  if (!match) return;
-  const post = document.getElementById("socialPost-" + Number(match[1]));
-  if (post) {
-    post.scrollIntoView({ behavior: "smooth", block: "center" });
-    post.setAttribute("tabindex", "-1");
-    post.focus({ preventScroll: true });
   }
 }
 
@@ -507,12 +407,6 @@ function searchSocialExplore(event) {
   if (event && event.key && event.key !== "Enter") return;
   loadSocialFeed("explore");
 }
-function searchSocialHashtag(tag) {
-  const input = document.getElementById("socialExploreSearch");
-  if (input) input.value = "#" + String(tag || "").replace(/^#/, "").trim();
-  openSocialSection("explore");
-}
-window.searchSocialHashtag = searchSocialHashtag;
 window.renderSocialStories = renderSocialStories;
 window.renderSocialSuggestions = renderSocialSuggestions;
 
@@ -522,32 +416,4 @@ document.addEventListener("DOMContentLoaded", function() {
     const node = document.getElementById("socialPostFileName");
     if (node) node.textContent = media.files && media.files[0] ? media.files[0].name : "Choose one photo or video · up to 50 MB";
   });
-
-  const feed = document.getElementById("socialFeedList");
-  if (feed) {
-    feed.addEventListener("click", function(event) {
-      const hashtag = event.target.closest("[data-hashtag]");
-      if (hashtag) {
-        event.preventDefault();
-        searchSocialHashtag(hashtag.dataset.hashtag || "");
-      }
-    });
-    let lastImageTap = { image: null, time: 0 };
-    feed.addEventListener("pointerup", function(event) {
-      const image = event.target.closest("img.vc-post-media");
-      if (!image) return;
-      const now = Date.now();
-      if (image === lastImageTap.image && now - lastImageTap.time < 320) {
-        const card = image.closest(".vc-post-card");
-        const match = card && card.id.match(/^socialPost-(\d+)$/);
-        if (match) {
-          const post = socialPosts.find(item => Number(item.id) === Number(match[1]));
-          if (post && !post.liked_by_me) toggleSocialLike(Number(match[1]));
-        }
-        lastImageTap = { image: null, time: 0 };
-      } else {
-        lastImageTap = { image: image, time: now };
-      }
-    });
-  }
 });
