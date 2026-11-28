@@ -42,9 +42,7 @@ function socialAuthHeaders() {
 }
 
 function openSocialSection(section, refresh) {
- feature/instagram-style-reels
   const allowed = ["feed", "reels", "explore", "saved", "messages", "profile"];
-  const allowed = ["feed", "explore", "messages", "profile"];
   socialSection = allowed.includes(section) ? section : "feed";
   const socialView = document.getElementById("socialView");
   const chatArea = document.querySelector(".chatArea");
@@ -56,24 +54,20 @@ function openSocialSection(section, refresh) {
   document.querySelectorAll("[data-social-nav]").forEach(button => {
     button.classList.toggle("active", button.dataset.socialNav === socialSection);
   });
-  if (socialSection === "messages") {
-    const app = document.getElementById("appScreen");
+  if (isMessages) {
     if (app) app.classList.remove("mobile-chat-open");
     return;
   }
   if (socialSection === "profile" && socialProfileUserId) {
     loadSocialProfile(socialProfileUserId);
-  } else { feature/instagram-style-reels
+  } else {
     loadSocialFeed(socialSection === "reels" ? "reels" : socialSection === "explore" ? "explore" : socialSection === "saved" ? "saved" : "feed");
-    loadSocialFeed(socialSection === "explore" ? "explore" : "feed");
   }
 }
 window.openSocialSection = openSocialSection;
 
 async function loadSocialFeed(mode) {
- feature/instagram-style-reels
   mode = ["reels", "explore", "saved"].includes(mode) ? mode : "feed";
-  mode = mode === "explore" ? "explore" : "feed";
   const list = document.getElementById("socialFeedList");
   const profilePanel = document.getElementById("socialProfilePanel");
   const feedPanel = document.getElementById("socialFeedPanel");
@@ -81,17 +75,11 @@ async function loadSocialFeed(mode) {
   if (!list || !currentUser) return;
   if (profilePanel) profilePanel.classList.add("hidden");
   if (feedPanel) feedPanel.classList.remove("hidden");
- feature/instagram-style-reels
   if (title) title.textContent = mode === "reels" ? "Reels" : mode === "explore" ? "Explore" : mode === "saved" ? "Saved posts" : "Your feed";
   list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
   try {
     const q = mode === "explore" ? String((document.getElementById("socialExploreSearch") || {}).value || "").trim() : "";
-    let url = mode === "reels" ? "/api/social/reels" : mode === "explore" ? "/api/social/explore" : mode === "saved" ? "/api/social/saved" : "/api/social/feed";
-  if (title) title.textContent = mode === "explore" ? "Explore" : "Your feed";
-  list.innerHTML = '<div class="vc-loading"><span class="vc-spinner"></span> Loading posts…</div>';
-  try {
-    const q = mode === "explore" ? String((document.getElementById("socialExploreSearch") || {}).value || "").trim() : "";
-    let url = mode === "explore" ? "/api/social/explore" : "/api/social/feed";
+    const url = mode === "reels" ? "/api/social/reels" : mode === "explore" ? "/api/social/explore" : mode === "saved" ? "/api/social/saved" : "/api/social/feed";
     const response = await fetch(url, { headers: socialAuthHeaders() });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not load posts.");
@@ -100,11 +88,10 @@ async function loadSocialFeed(mode) {
     renderSocialSuggestions();
     if (mode === "explore" && q) {
       const needle = q.toLowerCase();
-      const filtered = socialPosts.filter(post =>
+      socialPosts = socialPosts.filter(post =>
         String(post.username || "").toLowerCase().includes(needle) ||
         String(post.caption || "").toLowerCase().includes(needle)
       );
-      socialPosts = filtered;
       renderSocialPosts();
     }
   } catch (error) {
