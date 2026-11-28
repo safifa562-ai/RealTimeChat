@@ -137,9 +137,6 @@
   .vc-search{width:35vw}
   .socialLayout{padding-bottom:55px}
 }
- feature/instagram-style-reels
-
-
 /* Reels: vertical, scroll-snapping video discovery using existing video posts. */
 .vc-reels-feed{display:grid;gap:18px;scroll-snap-type:y proximity}
 .vc-reels-feed .vc-post-card{max-width:560px;margin:0 auto 18px;width:100%;scroll-snap-align:start}
