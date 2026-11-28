@@ -128,6 +128,7 @@ function registerSocialRoutes({ app, supabase, authMiddleware, io }) {
       if (userIds) query = query.in("user_id", userIds);
       const beforeId = String(req.query.beforeId || "").trim();
       if (/^\d+$/.test(beforeId) && beforeId !== "0") query = query.lt("id", beforeId);
+      if (mode === "reels") query = query.in("media_type", ["video/mp4", "video/webm"]);
       const result = await query.order("id", { ascending: false }).limit(60);
       if (result.error) throw result.error;
 
@@ -158,6 +159,8 @@ function registerSocialRoutes({ app, supabase, authMiddleware, io }) {
 
   app.get("/api/social/feed", authMiddleware, (req, res) => listPosts(req, res, "feed"));
   app.get("/api/social/explore", authMiddleware, (req, res) => listPosts(req, res, "explore"));
+  // Reels reuse video posts already stored in social_posts.
+  app.get("/api/social/reels", authMiddleware, (req, res) => listPosts(req, res, "reels"));
 
   app.post("/api/social/posts", authMiddleware, uploadPostMedia, async (req, res) => {
     let uploadedPath = null;
